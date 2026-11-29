@@ -1,7 +1,7 @@
 # PUP LMS: Project Brief
 
 Web-based Learning Management System for the Polytechnic University of the Philippines (PUP).
-Built by a team of 5 over a 5-day sprint. Paste this file into your AI tool at the start of every session.
+Built by a team of 5 over a 5-day sprint. Setup steps are in README.md. Paste this file into your AI tool at the start of every session.
 
 ## Features
 - Login with JWT; roles: STUDENT, FACULTY, ADMIN
@@ -17,8 +17,8 @@ Built by a team of 5 over a 5-day sprint. Paste this file into your AI tool at t
 ## Tech stack (do NOT change or add alternatives)
 - Frontend: React + Vite + Tailwind CSS (theme: PUP maroon and gold, with light and dark mode)
 - Backend: Node.js + Express 4 + TypeScript
-- Database: PostgreSQL on Supabase, accessed through Prisma 5.22
-- File storage: Supabase Storage
+- Database: PostgreSQL (local, one per developer), accessed through Prisma 5.22
+- File storage: local disk (`backend/uploads/`), handled only in `services/fileService.ts` so it can be swapped later
 - Auth: JWT + bcryptjs
 - Validation: Zod (backend) and form validation (frontend)
 - Uploads: Multer
@@ -60,13 +60,13 @@ Key fields:
 - AuditLog: userId, action, entityType, entityId, details, createdAt
 
 ## Test accounts (password for all: Password123!)
-- admin@pup.edu.ph (ADMIN)
-- faculty@pup.edu.ph (FACULTY)
-- student@pup.edu.ph (STUDENT)
+Log in with the school ID. See README.md for the full list.
+- faculty@pup.edu.ph, ID 2026-00002-FAC (FACULTY)
+- student@pup.edu.ph, ID 2023-00003-SP-0 (STUDENT)
 
 ## Team rules
 - NEVER commit `.env`, passwords, or API keys.
-- Do NOT run `prisma migrate` or `prisma db seed` without telling the Project Lead. The database is shared.
+- Do NOT run `prisma migrate` or `prisma db seed` without telling the Project Lead. Everyone uses their own local database (see README.md).
 - If you need a schema change, ask the Project Lead first.
 - Work on your own branch (`git checkout -b feature/your-feature`), push it, and open a Pull Request. Never push straight to `main`.
 - Pull the latest `main` before starting work.

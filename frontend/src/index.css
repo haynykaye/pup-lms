@@ -4,4 +4,62 @@
 @theme {
   --color-pup-maroon: #800000;
   --color-pup-gold: #f2b705;
+  --font-sans: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Figtree", system-ui, sans-serif;
+  /* Official PUP brand face: uses Trajan Pro when installed, otherwise Cinzel (its free look-alike) */
+  --font-brand: "Trajan Pro", "Trajan Pro 3", "Cinzel", Georgia, "Times New Roman", serif;
+}
+
+/* Semantic colours: components use these names and both themes just work */
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+}
+:root {
+  --page: #f8f7f4;
+  --surface: #ffffff;
+  --surface-2: #f3f1ec;
+  --line: #e5e2dc;
+  --ink: #1f1a1c;
+  --muted: #6b6466;
+  --accent: #800000;
+}
+.dark {
+  --page: #141011;
+  --surface: #1c1618;
+  --surface-2: #251d20;
+  --line: #382e31;
+  --ink: #f3eded;
+  --muted: #b8a9ac;
+  --accent: #f2b705;
+}
+/* Small tinted badge for a subject; --subj is set inline from the course code */
+.subj-badge {
+  background: color-mix(in srgb, var(--subj) 12%, transparent);
+  color: var(--subj);
+}
+.dark .subj-badge {
+  background: color-mix(in srgb, var(--subj) 28%, transparent);
+  color: color-mix(in srgb, var(--subj) 40%, white);
+}
+body { background: var(--page); color: var(--ink); }
+
+/* One entrance moment: the card on the welcome and login screens */
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.card-in { animation: card-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .card-in { animation: none; }
+}
+
+@keyframes slide-in {
+  from { transform: translateX(2rem); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
 }

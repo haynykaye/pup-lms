@@ -19,14 +19,15 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, []);
 
-  async function login(email, password) {
-    const data = await api("/auth/login", { method: "POST", body: { email, password } });
+  async function login(schoolId, password, role) {
+    const data = await api("/auth/login", { method: "POST", body: { schoolId, password, role } });
     localStorage.setItem("token", data.token);
     setUser(data.user);
   }
 
   function logout() {
     localStorage.removeItem("token");
+    window.location.hash = "";
     setUser(null);
   }
 

@@ -5,6 +5,6 @@ export class StudentUser extends Account {
     super(id, schoolId, name, email, "STUDENT");
   }
   getPermissions() {
-    return ["course:view", "material:download", "announcement:view", "grade:view-own"];
+    return ["course:view", "course:join", "material:download", "announcement:view", "comment:post", "work:submit", "grade:view-own"];
   }
 }

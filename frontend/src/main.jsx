@@ -5,6 +5,12 @@ import App from "./App.jsx";
 import { AuthProvider } from "./context/AuthContext";
 import { ToastProvider } from "./components/Toast";
 
+try {
+  if (localStorage.getItem("theme") === "dark") document.documentElement.classList.add("dark");
+} catch {
+  /* storage unavailable: stay in light mode */
+}
+
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <ToastProvider>

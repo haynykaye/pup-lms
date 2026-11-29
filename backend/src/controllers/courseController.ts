@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { z } from "zod";
-import { repo } from "../config/repository";
+import { createCourseFor, listCoursesFor } from "../services/classroomService";
 
 const createCourseSchema = z.object({
   code: z.string().trim().min(1, "Course code is required."),
@@ -12,7 +12,7 @@ const createCourseSchema = z.object({
 
 export async function listCourses(req: Request, res: Response, next: NextFunction) {
   try {
-    const courses = await repo.getCoursesForUser(req.user!.sub, req.user!.role);
+    const courses = await listCoursesFor(req.user!);
     res.json({ courses, report: `Total courses: ${courses.length}` });
   } catch (err) {
     next(err);
@@ -22,22 +22,7 @@ export async function listCourses(req: Request, res: Response, next: NextFunctio
 export async function createCourse(req: Request, res: Response, next: NextFunction) {
   try {
     const input = createCourseSchema.parse(req.body);
-
-    if (await repo.findCourseByCode(input.code)) {
-      return res.status(400).json({ error: `Course code ${input.code} already exists.` });
-    }
-
-    const course = await repo.createCourse({ ...input, facultyId: req.user!.sub });
-
-    await repo.logAudit({
-      userId: req.user!.sub,
-      action: "CREATE_COURSE",
-      entityType: "Course",
-      entityId: course.id,
-      details: `${course.code} - ${course.title}`,
-    });
-
-    res.status(201).json({ course });
+    res.status(201).json(await createCourseFor(req.user!, input));
   } catch (err) {
     next(err);
   }

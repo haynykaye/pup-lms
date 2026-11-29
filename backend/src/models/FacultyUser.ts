@@ -5,6 +5,6 @@ export class FacultyUser extends Account {
     super(id, schoolId, name, email, "FACULTY");
   }
   getPermissions() {
-    return ["course:create", "material:upload", "material:hide", "announcement:publish", "grade:submit"];
+    return ["course:create", "material:upload", "material:hide", "announcement:publish", "assignment:create", "comment:post", "grade:submit"];
   }
 }

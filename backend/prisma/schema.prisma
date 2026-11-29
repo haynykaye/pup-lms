@@ -42,28 +42,40 @@ model User {
   role         Role
   createdAt    DateTime @default(now())
 
-  taughtCourses Course[]       @relation("FacultyCourses")
-  enrollments   Enrollment[]
-  materials     Material[]
-  announcements Announcement[]
-  grades        Grade[]        @relation("StudentGrades")
-  gradesGiven   Grade[]        @relation("GradedBy")
-  auditLogs     AuditLog[]
+  coursesTaught     Course[]           @relation("FacultyCourses")
+  enrollments       Enrollment[]
+  materialsUploaded Material[]
+  announcements     Announcement[]
+  gradesReceived    Grade[]            @relation("StudentGrades")
+  gradesGiven       Grade[]            @relation("GradedBy")
+  auditLogs         AuditLog[]
+  comments          Comment[]
+  assignmentsMade   Assignment[]
+  submissions       Submission[]
+  privateThreads    PrivateComment[]   @relation("PrivateThread")
+  privateWritten    PrivateComment[]   @relation("PrivateAuthor")
+  materialProgress  MaterialProgress[]
 }
 
 model Course {
-  id        String         @id @default(uuid())
-  code      String         @unique
-  title     String
-  category  CourseCategory
-  facultyId String
-  faculty   User           @relation("FacultyCourses", fields: [facultyId], references: [id])
-  createdAt DateTime       @default(now())
+  id             String         @id @default(uuid())
+  description    String?
+  officeHours    String?
+  gradingWeights Json?
+  code           String         @unique
+  title          String
+  category       CourseCategory
+  facultyId      String
+  faculty        User           @relation("FacultyCourses", fields: [facultyId], references: [id])
+  joinCode       String?        @unique
+  createdAt      DateTime       @default(now())
 
   enrollments   Enrollment[]
   materials     Material[]
   announcements Announcement[]
   grades        Grade[]
+  assignments   Assignment[]
+  topics        Topic[]
 }
 
 model Enrollment {
@@ -78,7 +90,8 @@ model Enrollment {
 }
 
 model Material {
-  id                  String   @id @default(uuid())
+  id                  String             @id @default(uuid())
+  estimatedMinutes    Int?
   courseId            String
   moduleTitle         String
   title               String
@@ -86,22 +99,27 @@ model Material {
   fileUrl             String
   fileType            FileType
   fileSizeBytes       Int
-  uploadDate          DateTime @default(now())
-  isVisibleToStudents Boolean  @default(true)
+  uploadDate          DateTime           @default(now())
+  isVisibleToStudents Boolean            @default(true)
   uploadedById        String
-  course              Course   @relation(fields: [courseId], references: [id])
-  uploadedBy          User     @relation(fields: [uploadedById], references: [id])
+  course              Course             @relation(fields: [courseId], references: [id])
+  uploadedBy          User               @relation(fields: [uploadedById], references: [id])
+  progress            MaterialProgress[]
 }
 
 model Announcement {
-  id        String   @id @default(uuid())
-  courseId  String
-  title     String
-  body      String
-  createdAt DateTime @default(now())
-  authorId  String
-  course    Course   @relation(fields: [courseId], references: [id])
-  author    User     @relation(fields: [authorId], references: [id])
+  id         String    @id @default(uuid())
+  isPinned   Boolean   @default(false)
+  courseId   String
+  title      String
+  body       String
+  createdAt  DateTime  @default(now())
+  authorId   String
+  course     Course    @relation(fields: [courseId], references: [id])
+  isArchived Boolean   @default(false)
+  editedAt   DateTime?
+  author     User      @relation(fields: [authorId], references: [id])
+  comments   Comment[]
 }
 
 model Grade {
@@ -113,10 +131,14 @@ model Grade {
   maxScore           Float
   pupEquivalentGrade Float
   gradedById         String
+  assignmentId       String?
   createdAt          DateTime       @default(now())
   student            User           @relation("StudentGrades", fields: [studentId], references: [id])
   gradedBy           User           @relation("GradedBy", fields: [gradedById], references: [id])
   course             Course         @relation(fields: [courseId], references: [id])
+  assignment         Assignment?    @relation(fields: [assignmentId], references: [id])
+
+  @@unique([studentId, assignmentId])
 }
 
 model AuditLog {
@@ -128,4 +150,103 @@ model AuditLog {
   details    String?
   createdAt  DateTime @default(now())
   user       User     @relation(fields: [userId], references: [id])
+}
+
+model Comment {
+  id             String       @id @default(uuid())
+  announcementId String
+  authorId       String
+  body           String
+  createdAt      DateTime     @default(now())
+  isArchived     Boolean      @default(false)
+  editedAt       DateTime?
+  announcement   Announcement @relation(fields: [announcementId], references: [id])
+  author         User         @relation(fields: [authorId], references: [id])
+}
+
+model Assignment {
+  id               String           @id @default(uuid())
+  estimatedMinutes Int?
+  rubric           Json?
+  courseId         String
+  title            String
+  instructions     String?
+  dueDate          DateTime?
+  points           Int              @default(100)
+  fileUrl          String?
+  fileName         String?
+  assessmentType   AssessmentType   @default(ACTIVITY)
+  topicId          String?
+  isArchived       Boolean          @default(false)
+  editedAt         DateTime?
+  createdById      String
+  createdAt        DateTime         @default(now())
+  course           Course           @relation(fields: [courseId], references: [id])
+  createdBy        User             @relation(fields: [createdById], references: [id])
+  topic            Topic?           @relation(fields: [topicId], references: [id])
+  submissions      Submission[]
+  privateComments  PrivateComment[]
+  grades           Grade[]
+}
+
+model Submission {
+  id           String              @id @default(uuid())
+  assignmentId String
+  studentId    String
+  fileUrl      String?
+  fileName     String?
+  note         String?
+  submittedAt  DateTime            @default(now())
+  score        Float?
+  feedback     String?
+  gradedAt     DateTime?
+  assignment   Assignment          @relation(fields: [assignmentId], references: [id])
+  student      User                @relation(fields: [studentId], references: [id])
+  versions     SubmissionVersion[]
+
+  @@unique([assignmentId, studentId])
+}
+
+model Topic {
+  id          String       @id @default(uuid())
+  courseId    String
+  name        String
+  createdAt   DateTime     @default(now())
+  course      Course       @relation(fields: [courseId], references: [id])
+  assignments Assignment[]
+
+  @@unique([courseId, name])
+}
+
+model PrivateComment {
+  id           String     @id @default(uuid())
+  assignmentId String
+  studentId    String
+  authorId     String
+  body         String
+  createdAt    DateTime   @default(now())
+  assignment   Assignment @relation(fields: [assignmentId], references: [id])
+  student      User       @relation("PrivateThread", fields: [studentId], references: [id])
+  author       User       @relation("PrivateAuthor", fields: [authorId], references: [id])
+}
+
+model MaterialProgress {
+  id          String   @id @default(uuid())
+  materialId  String
+  studentId   String
+  completedAt DateTime @default(now())
+  material    Material @relation(fields: [materialId], references: [id])
+  student     User     @relation(fields: [studentId], references: [id])
+
+  @@unique([materialId, studentId])
+}
+
+model SubmissionVersion {
+  id           String     @id @default(uuid())
+  submissionId String
+  fileUrl      String?
+  fileName     String?
+  note         String?
+  createdAt    DateTime   @default(now())
+  submission   Submission @relation(fields: [submissionId], references: [id])
 }

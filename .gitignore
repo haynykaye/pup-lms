@@ -1,3 +1,13 @@
 node_modules
 dist
+dist-ssr
 .env
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# Uploaded files stay local, only the folder is tracked
+backend/uploads/*
+!backend/uploads/.gitkeep
