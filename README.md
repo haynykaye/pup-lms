@@ -1,47 +1,64 @@
-# PUP LMS (SCHOLARIS)
+<div align="center">
 
-A web-based Learning Management System for the Polytechnic University of the Philippines (PUP).
-Faculty create classes, post modules, announcements and assessments; students join classes, submit work and view grades.
+<img src="docs/banner.svg" alt="PUP LMS Scholaris" width="100%">
 
-**Stack:** React + Vite + Tailwind CSS (frontend) | Node.js + Express 4 + TypeScript (backend) | PostgreSQL + Prisma 5
+<br>
 
-```
-pup-lms/
-├── backend/    Express API, Prisma schema, migrations, seed data
-├── frontend/   React app (Vite)
-└── PROJECT_BRIEF.md   Team rules and conventions
-```
+![React](https://img.shields.io/badge/React-19-800000?style=for-the-badge&logo=react&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-Frontend-D4A017?style=for-the-badge&logo=vite&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind_CSS-4-800000?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![Node](https://img.shields.io/badge/Node.js-Express_4-D4A017?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-Backend-800000?style=for-the-badge&logo=typescript&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Prisma_5-D4A017?style=for-the-badge&logo=postgresql&logoColor=white)
+
+**Faculty create classes and post modules, announcements and assessments.**
+**Students join classes, submit work and view their grades.**
+
+[Features](#-features) · [Quick Start](#-quick-start) · [Test Accounts](#-test-accounts) · [Help](#-having-problems) · [Contribute](#-team-workflow)
+
+</div>
 
 ---
 
-## 1. Requirements
+## ✨ Features
 
-Install these first:
+| | |
+| --- | --- |
+| 🔐 **Secure Login** | Sign in with your school ID. Separate access for Students, Faculty and Admins. |
+| 🏫 **Classes** | Faculty create classes. Students join using a class code. |
+| 📚 **Modules & Files** | Upload and download `.ppt`, `.pptx` and `.pdf` files (up to 50 MB). |
+| 📣 **Announcements** | Class stream with announcements and private comments. |
+| 📝 **Assessments** | Post work, accept submissions, and grade them. |
+| 📊 **Gradebook** | Grades with the PUP 1.00 to 5.00 equivalent, plus a performance view. |
+| 👥 **People & Roster** | See classmates, class lists and sections. |
+| ✅ **To-Do & Pomodoro** | A to-do list and a study timer built in. |
+| 🌗 **Light & Dark Mode** | PUP maroon and gold theme in both modes. |
+| 🧾 **Audit Logs** | Uploads, announcements and grade submissions are recorded. |
 
-- **Node.js 20 or newer** (https://nodejs.org) and npm
-- **PostgreSQL 14 or newer** (https://www.postgresql.org/download/)
+---
+
+## 🚀 Quick Start
+
+### What you need
+
+- **Node.js 20+** &nbsp;→ [nodejs.org](https://nodejs.org)
+- **PostgreSQL 14+** &nbsp;→ [postgresql.org](https://www.postgresql.org/download/)
 - **Git**
 
-## 2. Get the code
+### Setup in 5 steps
+
+**1️⃣ &nbsp;Get the code**
 
 ```bash
 git clone https://github.com/haynykaye/pup-lms.git
 cd pup-lms
 ```
 
-## 3. Create your local database
+**2️⃣ &nbsp;Create an empty database named `pup_lms`**
 
-Open pgAdmin or `psql` and create an empty database named `pup_lms`:
+Open pgAdmin and create it, or run `CREATE DATABASE pup_lms;` in `psql`. Everyone uses their **own local database**. Don't share one.
 
-```sql
-CREATE DATABASE pup_lms;
-```
-
-Each person uses their **own local database**. Do not share one, because migrations and seeding change its data.
-
-## 4. Install dependencies
-
-Run this from the project root (three installs: root, backend, frontend):
+**3️⃣ &nbsp;Install everything**
 
 ```bash
 npm install
@@ -50,108 +67,118 @@ cd ../frontend && npm install
 cd ..
 ```
 
-## 5. Set up environment files
+**4️⃣ &nbsp;Create your `.env` files**
 
-Copy the templates and fill them in.
+Copy `backend/.env.example` to `backend/.env`, and `frontend/.env.example` to `frontend/.env`. Then open `backend/.env` and fill in:
 
-**Windows (PowerShell):**
-```powershell
-Copy-Item backend/.env.example backend/.env
-Copy-Item frontend/.env.example frontend/.env
-```
-
-**Mac / Linux:**
-```bash
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
-```
-
-Then open `backend/.env` and set:
-
-| Variable | What to put |
+| Setting | What to put |
 | --- | --- |
-| `DATABASE_URL` / `DIRECT_URL` | Your Postgres connection string. Replace `YOUR_PASSWORD` with your own Postgres password. Both lines should be the same locally. |
-| `JWT_SECRET` | Any long random string |
-| `PORT` | `4000` (leave as is) |
+| `DATABASE_URL` and `DIRECT_URL` | Your Postgres connection. Replace `YOUR_PASSWORD` with your own Postgres password. |
+| `JWT_SECRET` | Any long random text. |
+| `PORT` | Leave it as `4000`. |
 
-`frontend/.env` normally needs no changes.
+> 🔒 **Never commit `.env` files.** They are already ignored by Git.
 
-> **Never commit `.env` files.** They are already in `.gitignore`.
-
-## 6. Set up the database
+**5️⃣ &nbsp;Set up the database and run**
 
 ```bash
 cd backend
-npx prisma migrate deploy   # creates all the tables
-npx prisma generate         # builds the Prisma client
-npx prisma db seed          # adds test accounts and sample classes
+npx prisma migrate deploy
+npx prisma generate
+npx prisma db seed
 cd ..
-```
-
-## 7. Run the app
-
-From the project root, start the backend and frontend together:
-
-```bash
 npm run dev
 ```
 
-- Frontend: http://localhost:5173
-- API: http://localhost:4000 (health check: http://localhost:4000/api/health)
+### 🎉 You're in!
 
-To run them separately, use `npm run dev` inside `backend/` and `frontend/` in two terminals.
-
-## 8. Test accounts
-
-The seed creates these accounts. Log in with the **school ID** and the password `Password123!`.
-
-| Role | School ID | Email |
-| --- | --- | --- |
-| Student | `2023-00003-SP-0` | student@pup.edu.ph |
-| Faculty | `2026-00002-FAC` | faculty@pup.edu.ph |
-
-The seed also creates a class you are **not** enrolled in. As the student, use **Join class** with the code `COMP020` to try it.
+| | Link |
+| --- | --- |
+| 🖥️ **App** | http://localhost:5173 |
+| ⚙️ **API** | http://localhost:4000 |
+| ❤️ **Health check** | http://localhost:4000/api/health |
 
 ---
 
-## Common problems
+## 🔑 Test Accounts
+
+Log in with the **School ID**. The password for all accounts is `Password123!`
+
+| Role | School ID | Email |
+| --- | --- | --- |
+| 🎓 Student | `2023-00003-SP-0` | student@pup.edu.ph |
+| 👩‍🏫 Faculty | `2026-00002-FAC` | faculty@pup.edu.ph |
+
+💡 **Try this:** log in as the student, click **Join class**, and enter the code `COMP020`.
+
+---
+
+## 🧰 Having Problems?
+
+<details>
+<summary><b>Click to see common errors and fixes</b></summary>
+
+<br>
 
 | Problem | Fix |
 | --- | --- |
-| `password authentication failed` | The password in `DATABASE_URL` does not match your Postgres password. |
-| `database "pup_lms" does not exist` | Create it first (step 3). |
-| `Environment variable not found: DATABASE_URL` | You are missing `backend/.env`, or ran the command outside `backend/`. |
-| Frontend loads but login fails / network error | Backend is not running, or `VITE_API_URL` in `frontend/.env` is wrong. |
-| CORS error in the browser | Frontend must run on port 5173, or set `CLIENT_ORIGIN` in `backend/.env`. |
-| Port 4000 or 5173 already in use | Close the other process, or change `PORT` / `VITE_API_URL` to match. |
-| Want a fresh database | `cd backend && npx prisma migrate reset` (**deletes all data**, then re-seeds). |
+| `password authentication failed` | The password in `DATABASE_URL` doesn't match your Postgres password. |
+| `database "pup_lms" does not exist` | Create the database first (Quick Start, step 2). |
+| `Environment variable not found: DATABASE_URL` | `backend/.env` is missing, or you ran the command outside `backend/`. |
+| Login fails or network error | The backend isn't running, or `VITE_API_URL` in `frontend/.env` is wrong. |
+| CORS error | The frontend must run on port 5173, or set `CLIENT_ORIGIN` in `backend/.env`. |
+| Port 4000 or 5173 already in use | Close the other program using it. |
+| Want a fresh database | Run `npx prisma migrate reset` inside `backend/`. ⚠️ This deletes all data, then re-seeds. |
 
-## Useful commands
+</details>
 
-```bash
-# backend/
-npm run dev              # start API with auto-reload
-npm run build            # compile TypeScript
-npx prisma studio        # browse the database in your browser
-npx prisma migrate dev   # create a migration after a schema change (ask the Project Lead first)
+<details>
+<summary><b>Useful commands</b></summary>
 
-# frontend/
-npm run dev              # start Vite dev server
-npm run build            # production build
-npm run lint             # run oxlint
+<br>
+
+| Where | Command | What it does |
+| --- | --- | --- |
+| root | `npm run dev` | Runs backend and frontend together |
+| `backend/` | `npm run dev` | Runs the API with auto-reload |
+| `backend/` | `npm run build` | Compiles TypeScript |
+| `backend/` | `npx prisma studio` | Opens a visual database browser |
+| `frontend/` | `npm run dev` | Runs the Vite dev server |
+| `frontend/` | `npm run build` | Makes a production build |
+| `frontend/` | `npm run lint` | Checks the code with oxlint |
+
+</details>
+
+---
+
+## 🗂️ Project Structure
+
+```
+pup-lms/
+├── backend/            API, database schema, migrations, seed data
+│   ├── prisma/
+│   └── src/            routes → middleware → controllers → services → repositories
+├── frontend/           React app
+│   └── src/            pages, components, context, lib
+└── PROJECT_BRIEF.md    Team rules and conventions
 ```
 
-## Notes
+---
 
-- Uploaded files are saved to `backend/uploads/` on your own machine and are not committed to git.
-- The admin role exists, but the seed does not create an admin account.
+## 🤝 Team Workflow
 
-## Team workflow
+1. **Pull** the latest `main` before you start.
+2. **Create your own branch** for your feature (`feature/your-feature`).
+3. **Push** your branch and open a **Pull Request**. Never push straight to `main`.
+4. **Never commit** `.env` files, passwords or API keys.
+5. **Ask the Project Lead** before changing `schema.prisma` or running migrations.
 
-1. `git pull origin main` before you start.
-2. Work on your own branch: `git checkout -b feature/your-feature`
-3. Push your branch and open a Pull Request. Never push straight to `main`.
-4. Do not commit `.env`, passwords or API keys.
-5. Ask the Project Lead before changing `schema.prisma` or running migrations.
+📖 See [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md) for naming rules, folder structure and code conventions.
 
-See `PROJECT_BRIEF.md` for naming rules, folder structure and code conventions.
+---
+
+<div align="center">
+
+Made with ❤️ for **Polytechnic University of the Philippines**
+
+</div>
